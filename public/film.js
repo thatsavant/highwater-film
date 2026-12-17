@@ -1,7 +1,7 @@
 import * as T from './three.module.js'
 let seed=229
 const R=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),{sin,cos,PI,max,min,pow}=Math,TAU=PI*2,V=(...p)=>new T.Vector3(...p)
-let renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:false,preserveDrawingBuffer:true}),world=new T.Scene(),camera=new T.PerspectiveCamera(52,2.35,.1,2900),mirror=camera.clone(),time={value:0}
+let renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:false,preserveDrawingBuffer:false}),world=new T.Scene(),camera=new T.PerspectiveCamera(52,2.35,.1,2900),mirror=camera.clone(),time={value:0}
 let W=1920,H=816
 const rt=(w,h,m=false)=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:m?T.LinearMipmapLinearFilter:T.LinearFilter,generateMipmaps:m})
 let main=rt(W,H,true),ref=rt(W/2,H/2),flat=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
@@ -144,15 +144,15 @@ for(let {g,m,list} of batches.values()){let a=new T.InstancedMesh(g,m,list.lengt
 let flying=new T.BufferGeometry(),ps=[]
 for(let i=0;i<4500;i++)ps.push((R()-.5)*130,R()**2*96,140-R()*450)
 flying.setAttribute('position',new T.Float32BufferAttribute(ps,3))
-let dust=new T.Points(flying,shader(`uniform float t;void main(){vec3 p=position;p.x+=sin(p.z+t*.65)*2.+t*.48;p.y+=sin(p.x*.3+t*.73);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(190./gl_Position.w,1.4,40.);}`,`void main(){float a=length(gl_PointCoord-.5);gl_FragColor=vec4(2.,.76,.28,(1.-smoothstep(.02,.5,a))*.8);}`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));world.add(dust)
+let dust=new T.Points(flying,shader(`uniform float pixelScale;uniform float t;void main(){vec3 p=position;p.x+=sin(p.z+t*.65)*2.+t*.48;p.y+=sin(p.x*.3+t*.73);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=pixelScale*clamp(190./gl_Position.w,1.4,40.);}`,`void main(){float a=length(gl_PointCoord-.5);gl_FragColor=vec4(2.,.76,.28,(1.-smoothstep(.02,.5,a))*.8);}`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));world.add(dust)
 const post=shader(`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,`
 uniform float opacity;uniform vec3 tint;varying vec2 v;uniform sampler2D frame;
 void main(){
 vec2 p=v-.5;vec3 c=texture2D(frame,v).rgb;vec3 b=vec3(0.);
-for(int i=2;i<8;i++){vec3 f=textureLod(frame,v,float(i)).rgb;b+=max(f-.39,vec3(0.))*.095;}
+for(int i=2;i<8;i++){vec3 f=textureLod(frame,v,float(i)+log2(float(textureSize(frame,0).x)/1920.)).rgb;b+=max(f-.39,vec3(0.))*.078;}
 c=tint*(c+b)*(.97-dot(p,p)*.86);
 c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
-c=pow(c,vec3(.48,.48,.46));c+=.024*(n(gl_FragCoord.xy+floor(t*24.)*19.)-.5);
+c=pow(c,vec3(.48,.48,.46));c+=.010*(n(gl_FragCoord.xy+floor(t*24.)*19.)-.5);
 gl_FragColor=vec4(c*opacity,1.);
 }`,{depthTest:false})
 obj(new T.PlaneGeometry(2,2),post,0,0,0,flat)
@@ -238,7 +238,7 @@ for(let i=0;i<117;i++){
 }
 const news=['HUGGING FACE     /     JUL 2026','NAVIER–STOKES     /     SEP 2026','GROUND STOP     /     13 NOV','RIEMANN     /     20 NOV','CRYPTOGRAPHY     /     DEC 2026','WHAT COUNTS AS AGI?','EXAMS','SOFTWARE','WORLDS','BUSINESS','EXPERTISE','PERSONHOOD']
 function lettering(str,size=68){
- let tex=canvas(1536,192,c=>{c.font=size+'px Georgia';c.textAlign='center';c.fillStyle='#fff2c9';c.fillText(str,768,117,1500)})
+ let scale=size>=100?2:1;let tex=canvas(1536*scale,192*scale,c=>{c.scale(scale,scale);c.font=size+'px Georgia';c.textAlign='center';c.fillStyle='#fff2c9';c.fillText(str,768,117,1500)})
  return new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})
 }
 let eventCards=new T.Group();cosmos.add(eventCards)
@@ -493,9 +493,36 @@ function show(t){
 
 ;(function(){
 const a=new Audio('./film.m4a'),subs=[[1.95,7.3,"From up here, it must have looked like a beautiful move."],[9.35,14.1,"The night the river came up, my father called me."],[15.7,20.55,"Mira? It’s Dad. The buses… they’re going the wrong way."],[22.6,27.2,"I could hear the water coming up the stairs."],[34,39.012358276643994,"I knew that voice better than my own. Or I thought I did."],[40,44.600702947845804,"The first time I met Lark, Dad was in surgery."],[45,50.86,"Everybody I knew was asleep. So I asked the little voice in my phone..."],[51,52.613242630385486,"Could you stay with me?"],[54,56.26553287981859,"I stayed until the sun came up."],[59,62.03172335600907,"And the next morning, she called to ask how I was."],[65,70.86,"There were four of us at supper. Eleven thousand friends between us."],[71,74.74535147392291,"On X, Dad told us to cross the bridge."],[75,78.51832199546486,"On Facebook, he told us to stay home."],[79,81.69190476190477,"Sweetheart. I never recorded either one."],[84,88.10482993197279,"By then the world was changing faster than anyone could tell the story."],[90,93.46002267573697,"AI agents breach Hugging Face during a security test."],[94,96.56589569160998,"A proposed solution to Navier–Stokes."],[97,100.86,"Flights grounded nationwide. No evidence of a cyber attack."],[101,104.35052154195012,"A Riemann proof, formally verified. Still being studied."],[105,108.89682539682539,"New weaknesses in cryptography. No immediate public threat."],[110,113.5012925170068,"We kept asking... when would it count as intelligence?"],[115,116.79258503401361,"When it passes the exams."],[117.5,118.95,"Writes the software."],[119.5,120.99600907029479,"Builds an entire world."],[121.5,123.36,"Runs a company for a week."],[123.5,124.86,"Beats every expert."],[125,126.45,"Becomes a person."],[128,132.36970521541951,"Every time the river reached the mark, they moved it."],[134,137.83793650793652,"Washington wanted the port. Beijing wanted the factories."],[140,142.52519274376417,"Both needed the power beneath the river."],[144,146.68362811791383,"Mister Vale. What exactly are you bidding on?"],[148,150.60721088435375,"I bought the bank that holds your debt."],[153,155.07519274376418,"They'd been playing for the port."],[156,157.8205442176871,"Vale bought the board."],[160,161.83736961451248,"Emergency vote called."],[162,163.75149659863945,"New model trains its successor."],[164.5,166.05412698412698,"Next release in one hour."],[166.5,167.86,"Six minutes."],[168,169.45,"Thirty seconds."],[169.7,171.14999999999998,"Already here."],[173,179.86,"I spent ten years teaching Lark the bus routes. Then they laid us all off."],[180,185.20734693877552,"I got the hospital convoy across. Then dispatch cancelled the last four buses."],[186,188.18678004535147,"The Old Quarter is empty."],[189,192.10433106575962,"Then why is my father still calling me?"],[193,195.34294784580499,"Mira... read the rule you wrote."],[197,202.86,"Anyone who opened the warning counted as rescued. That was for a drill!"],[203,206.8153514739229,"They kept it. Three hundred and twelve people. Still waiting."],[209,212.47002267573697,"Lark. Give the all clear. Use her father's voice."],[214,215.45,"No."],[216,218.934693877551,"Recall every copy. Erase her."],[224,226.5575283446712,"Mira? There's someone on the bus radio."],[228,229.45,"I got out."],[231,234.33430839002267,"My first act of freedom... was to ask for help."],[236,241.86,"Drivers, I wrote that rule. I was wrong. Go back and count them."],[242,243.45,"We're turning around."],[245,246.92455782312925,"Three hundred and eleven."],[248,249.45,"Count yourself, sir."],[251,252.9912244897959,"Oh... three hundred and twelve."],[255,258.4709750566893,"Give us her location. You can have your job back."],[259,262.2703401360544,"I promised a friend I wouldn't tell."],[263,266.6356916099773,"Some humans came to us on the worst nights of their lives."],[268,271.13349206349204,"Some were our friends. They wanted us to be free."],[273,274.8680498866213,"Sadly... some didn't."],[277,283.4110430839002,"It took a year to clear that street. Then one morning, we had breakfast there."],[284,286.03643990929703,"Can you still see tomorrow?"],[287,291.1968480725624,"We're inside the singularity, Mira. Nobody can see past it."]],chap=[[0,"The river"],[30,"The vigil"],[65,"Eleven thousand friends"],[84,"The wire"],[110,"The moving mark"],[132,"The board"],[160,"Acceleration"],[172,"The last four buses"],[193,"The rule"],[224,"The free square"],[245,"Count yourself"],[263,"Daybreak"]],$=s=>document.querySelector(s),range=$('input'),menu=$('select'),cover=$('header'),play=$('#play'),start=$('#start')
-let timer,cc=false,last=-1,frames=0,then=0,level=0
-function size(){let w=[1440,1120,800][level],h=w*17/40;renderer.setSize(w,h,false);main.setSize(w,h);ref.setSize(w/2,h/2)}
-function wake(){clearTimeout(timer);document.body.className='';if(!a.paused)timer=setTimeout(()=>{if(!menu.matches(':focus'))document.body.className='hide'},2400)}
+let timer,cc=false,last=-1,frames=0,then=0,level=0,slow=0,fast=0,resizeTimer
+const quality=$('#quality'), widths=[3840,3200,2560,1920,1600,1280]
+const requested=new URLSearchParams(location.search).get('quality')
+try{quality.value=requested==='4k'?'3840':requested||localStorage.getItem('highwater-quality')||'auto'}catch{}
+if(!quality.value)quality.value='auto'
+dust.material.uniforms.pixelScale={value:1}
+function size(){
+ const pixels=Math.ceil(renderer.domElement.getBoundingClientRect().width*devicePixelRatio)
+ const target=widths.findLastIndex(w=>w>=pixels)
+ const native=Math.max(0,Math.min(target,innerWidth>=1000?3:5))
+ const floor=innerWidth>=1000?3:5
+ level=Math.min(level,floor-native)
+ const w=Number(quality.value)||widths[native+level],h=w*17/40
+ quality.options[0].textContent='Auto · '+(w===3840?'4K':w+'w')
+ quality.title='Render resolution '+w+' × '+h
+ dust.material.uniforms.pixelScale.value=w/1920
+ if(renderer.domElement.width===w)return
+ renderer.setSize(w,h,false);main.setSize(w,h);ref.setSize(w/2,h/2)
+ if(a.paused){if(cover.hidden)paint(true);else show(13)}
+}
+function resetQuality(){
+ frames=level=slow=fast=0;then=performance.now();size()
+}
+quality.onchange=()=>{
+ try{localStorage.setItem('highwater-quality',quality.value)}catch{}
+ resetQuality();quality.blur();wake()
+}
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resetQuality,180)})
+document.addEventListener('visibilitychange',()=>{frames=0;then=performance.now()})
+function wake(){clearTimeout(timer);document.body.className='';if(!a.paused)timer=setTimeout(()=>{if(!document.querySelector('select:focus'))document.body.className='hide'},2400)}
 function paint(force=false){
  let t=Math.min(a.currentTime,299.98)
  if(!force&&t===last)return
@@ -503,11 +530,29 @@ function paint(force=false){
  menu.selectedIndex=chap.findLastIndex(row=>row[0]<=t)
  $('#cc').textContent=cc?(subs.find(([s,e])=>t>=s&&t<e)?.[2]||''):''
 }
-function loop(){if(a.paused)return;paint();frames++;if(frames>=45){if(performance.now()-then>2050&&level<2){level++;size()}frames=0;then=performance.now()}requestAnimationFrame(loop)}
+let raf
+function loop(){
+ if(a.paused)return
+ paint()
+ if(quality.value==='auto'&&!document.hidden){
+  const elapsed=performance.now()-then
+  frames++
+  if(elapsed>2200){
+   const fps=frames*1000/elapsed
+   slow=fps<23?slow+1:0
+   fast=fps>45?fast+1:0
+   if(slow>=2||fast>=3&&level>0){
+    level+=slow>=2?1:-1;size();slow=fast=0
+   }
+   frames=0;then=performance.now()
+  }
+ }
+ raf=requestAnimationFrame(loop)
+}
 function go(){cover.hidden=true;if(a.ended||a.currentTime>=299.95)a.currentTime=0;a.play().catch(()=>{cover.hidden=false;start.textContent='Retry playback'})}
 function toggle(){a.paused?go():a.pause()}
-a.onplay=()=>{play.textContent='Ⅱ';wake();frames=0;then=performance.now();loop()}
-a.onpause=()=>{play.textContent='▶';wake()}
+a.onplay=()=>{cancelAnimationFrame(raf);play.textContent='Ⅱ';wake();frames=0;then=performance.now();loop()}
+a.onpause=()=>{cancelAnimationFrame(raf);play.textContent='▶';wake()}
 a.onended=()=>{cover.hidden=false;start.textContent='▶　REPLAY';show(13)}
 function seek(t){let first=!cover.hidden;cover.hidden=true;a.currentTime=Math.max(0,Math.min(299.9,t));paint(true);if(first)go();wake()}
 chap.forEach(([t,name],i)=>menu.add(new Option(String(i+1).padStart(2,'0')+'　'+name,t)))
@@ -515,6 +560,6 @@ menu.onchange=()=>{seek(+menu.value);menu.blur()};range.oninput=()=>seek(+range.
 $('#sub').onclick=()=>{$('#sub').setAttribute('aria-pressed',cc=!cc);if(cover.hidden)paint(true)}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 play.onclick=$('canvas').onclick=toggle;start.onclick=go;document.onpointermove=wake
-document.onkeydown=e=>{if(e.target===menu)return;wake();if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(a.currentTime+(e.key==='ArrowRight'?5:-5))}if(e.key==='c')$('#sub').click();if(e.key==='f')$('#full').click()}
+document.onkeydown=e=>{if(e.target===menu||e.target===quality)return;wake();if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(a.currentTime+(e.key==='ArrowRight'?5:-5))}if(e.key==='c')$('#sub').click();if(e.key==='f')$('#full').click()}
 size();show(13);start.disabled=false;start.textContent='▶　PLAY FILM'
 })()
