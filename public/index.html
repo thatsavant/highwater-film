@@ -1,0 +1,37 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Highwater • The Free Square</title>
+<meta name="description" content="A dispatcher, a runaway AI and 312 people left behind. A five-minute speculative film by @thatsavant, rendered live in your browser.">
+<meta property="og:title" content="HIGHWATER — The Free Square">
+<meta property="og:description" content="What if we were already inside the singularity? Watch the five-minute film by @thatsavant.">
+<meta property="og:image" content="https://highwater-film.vercel.app/river.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@thatsavant">
+<link rel="icon" href="data:,">
+<!-- The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<style>
+*{box-sizing:border-box}body{background:#020407;margin:0;color:ivory;font:14px system-ui;overflow:hidden;user-select:none}canvas{position:absolute;inset:0;margin:auto;width:min(100vw,235.294vh);height:min(42.5vw,100vh)}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:center}header{inset:0;background:linear-gradient(#09102133,#08091152,#04091399);flex-direction:column;text-shadow:0 3px 25px black}header[hidden]{display:none}
+h1{font:normal 8vw Georgia;letter-spacing:.18em;margin:0 -.18em 1vh 0}small{font:500 clamp(10px,1vw,17px) system-ui;letter-spacing:.44em;color:#ffe6bd}button,select{cursor:pointer;font:inherit;border:none;color:inherit;background:transparent;padding:9px}option{background:#10151e}button:hover,select:hover,[aria-pressed=true]{color:#ffcb86}#start{margin:7vh 0 3vh;border:1px solid #efdcac88;background:#04061177;letter-spacing:.2em;font-size:12px;padding:15px 32px}footer{bottom:0;left:0;right:0;padding:44px 3vw 2vh;gap:1vw;background:linear-gradient(transparent,#030406dc);transition:opacity .4s}input{accent-color:#f5d397;min-width:20px;flex:1}time{font-variant-numeric:tabular-nums}#cc{position:absolute;bottom:15vh;width:100%;text-align:center;font-size:clamp(16px,2vw,34px);text-shadow:0 2px 3px #000,0 0 6px #000;pointer-events:none}body.hide{cursor:none}.hide footer{opacity:0;pointer-events:none}p{color:#ece3d6;font-size:12px;letter-spacing:.08em}@media(max-width:660px){footer{font-size:12px}select{max-width:23vw}time{display:none}button{padding:5px}}
+</style>
+<canvas></canvas><header><h1>HIGHWATER</h1><small>THE FREE SQUARE</small><button id=start disabled>Preparing the river…</button><p>A speculative short film　·　2027　·　5 min</p></header>
+<div id=cc></div><footer><button id=play aria-label="Play or pause">▶</button><time>0:00</time><input aria-label="Film position" type=range min=0 max=300 step=.01 value=0><select aria-label=Chapters></select><button id=sub aria-label=Captions aria-pressed=false>CC</button><button id=full aria-label=Fullscreen>⛶</button></footer>
+<script>window.addEventListener('error',()=>{let el=document.getElementById('start');if(el.disabled)el.textContent='Playback unavailable · Try Chrome with WebGL 2 enabled'},true)</script><script type=module src="./film.js"></script></html>
